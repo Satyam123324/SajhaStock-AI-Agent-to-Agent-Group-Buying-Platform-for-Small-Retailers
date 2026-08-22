@@ -1,0 +1,32 @@
+# ---- Java / Maven ----
+backend/target/
+*.class
+*.jar
+!**/src/**/*.jar
+.mvn/
+mvnw
+mvnw.cmd
+
+# ---- Node / Vite ----
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ---- Env / secrets ----
+.env
+*.local
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+*.iws
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+# ---- Logs ----
+*.log

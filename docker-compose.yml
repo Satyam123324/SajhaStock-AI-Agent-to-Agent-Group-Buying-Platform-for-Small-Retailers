@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sajhastock-db
+    environment:
+      POSTGRES_DB: sajhastock
+      POSTGRES_USER: sajhastock
+      POSTGRES_PASSWORD: sajhastock
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sajhastock -d sajhastock"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: sajhastock-backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/sajhastock
+      DB_USERNAME: sajhastock
+      DB_PASSWORD: sajhastock
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-c2FqaGFzdG9jay1zdXBlci1zZWNyZXQta2V5LWZvci1qd3QtdG9rZW4tc2lnbmluZy0yMDI2}
+      # Leave the Razorpay vars blank to run payments in safe MOCK mode.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      CORS_ALLOWED_ORIGINS: http://localhost,http://localhost:5173,http://localhost:3000
+    ports:
+      - "8080:8080"
+    healthcheck:
+      # /dev/tcp is a bash builtin available in the temurin (Ubuntu) image.
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    container_name: sajhastock-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:

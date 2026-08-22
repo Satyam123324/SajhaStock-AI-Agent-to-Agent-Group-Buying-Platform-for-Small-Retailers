@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: sajhastock-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/sajhastock}
+    username: ${DB_USERNAME:sajhastock}
+    password: ${DB_PASSWORD:sajhastock}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+# ---- Application-specific configuration ----
+sajhastock:
+  jwt:
+    # 256-bit secret. Override in production via APP_JWT_SECRET.
+    secret: ${APP_JWT_SECRET:c2FqaGFzdG9jay1zdXBlci1zZWNyZXQta2V5LWZvci1qd3QtdG9rZW4tc2lnbmluZy0yMDI2}
+    expiration-ms: ${APP_JWT_EXPIRATION:86400000}      # 24h
+  pooling:
+    # discount threshold (total pooled quantity in base units) after which a pool can negotiate
+    default-discount-threshold: 100
+    # max distance (km) two shops can be apart to pool together
+    max-pool-radius-km: 8.0
+    # how long a pool stays open collecting orders (minutes) - for demo it's short
+    pool-window-minutes: 30
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID:}
+    key-secret: ${RAZORPAY_KEY_SECRET:}
+    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    # when keys are blank the PaymentService runs in MOCK mode (safe for demos)
+    currency: INR
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost}
+
+logging:
+  level:
+    com.sajhastock: INFO
+    org.springframework.security: WARN
