@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: sajhastock-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: deploy/sajhastock-api
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    autoDeployTrigger: off
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: cloud
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xms64m -Xmx256m -Xss512k -XX:ActiveProcessorCount=2 -XX:+UseSerialGC"
+      - key: APP_JWT_SECRET
+        generateValue: true
+      - key: PGHOST
+        sync: false
+      - key: PGDATABASE
+        sync: false
+      - key: PGUSER
+        sync: false
+      - key: PGPASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
